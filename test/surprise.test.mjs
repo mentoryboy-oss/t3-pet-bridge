@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const tmpRoot = os.tmpdir();
 const patchPath = fileURLToPath(new URL('../patches/upstream-t3.patch', import.meta.url));
-const patch = fs.readFileSync(patchPath, 'utf8');
+const patch = fs.readFileSync(patchPath, 'utf8').replace(/\r\n/g, '\n');
 const UPSTREAM_REF = '8c04ee9ebd5ce5e67523a3aebb9e98aac70f939d';
 
 function findUpstreamRoot() {
