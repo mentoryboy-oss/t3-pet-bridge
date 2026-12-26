@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="t d">
+<title id="t">T3 Pet Bridge</title><desc id="d">Dark technical header with orange circuit and geometric cat icon.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#161b26"/><stop offset="1" stop-color="#27252c"/></linearGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#313845" stroke-width="1"/></pattern></defs>
+<rect width="1200" height="340" rx="20" fill="url(#bg)"/><rect x="1" y="1" width="1198" height="338" rx="19" fill="url(#grid)" opacity=".55" stroke="#49515b"/>
+<path d="M746 75h101l44 44h104M762 264h94l40-40h100M830 170h60" fill="none" stroke="#ed975e" stroke-width="2" opacity=".8"/><circle cx="746" cy="75" r="5" fill="#ed975e"/><circle cx="762" cy="264" r="5" fill="#ed975e"/><circle cx="830" cy="170" r="4" fill="#93d3b9"/>
+<g transform="translate(902 53)"><rect width="212" height="234" rx="25" fill="#101620" stroke="#49515b" stroke-width="2"/><path d="M36 149V49l48 35h44l48-35v100l-22 26H58z" fill="#342e31" stroke="#ed975e" stroke-width="4" stroke-linejoin="round"/><rect x="69" y="116" width="21" height="15" rx="3" fill="#ed975e"/><rect x="122" y="116" width="21" height="15" rx="3" fill="#ed975e"/><path d="M98 146h16l-8 8z" fill="#93d3b9"/><text x="106" y="207" font-family="monospace" font-size="12" fill="#a9b5c3" text-anchor="middle" letter-spacing="3">LOCAL / LIVE</text></g>
+<text x="65" y="74" font-family="monospace" font-size="15" fill="#93d3b9" letter-spacing="4">DESKTOP AGENT COMPANION / 01</text>
+<text x="60" y="166" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="69" fill="#f3f5f8">T3 Pet <tspan fill="#ed975e">Bridge</tspan></text>
+<text x="65" y="220" font-family="Segoe UI,Arial,sans-serif" font-size="24" fill="#b9c3cf">Your agents, a little closer.</text>
+<g font-family="monospace" font-size="14" fill="#93d3b9"><text x="65" y="274">● READ-ONLY STATE</text><text x="257" y="274">● LOCAL LOOPBACK</text><text x="447" y="274">● ZERO MODEL CALLS</text></g></svg>

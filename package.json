@@ -1,0 +1,16 @@
+{
+  "name": "t3-pet-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A local status bridge from T3 Code to Antigravity Pet.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/observer.mjs",
+    "check": "node src/observer.mjs --check",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
