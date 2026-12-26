@@ -82,10 +82,13 @@ async function main() {
   const seen = new Map();
   let first = true;
   let previousHealth = null;
+  let healthFailures = 0;
   let previousRead = null;
   console.log('T3 Pet Bridge | local status only | Ctrl+C to stop');
   while (true) {
     const healthy = await request(port, '/health');
+    healthFailures = healthy ? 0 : healthFailures + 1;
+    if (process.argv.includes('--exit-with-pet') && healthFailures >= 3) return;
     if (healthy !== previousHealth) {
       console.log(healthy ? 'Pet connected' : 'Waiting for pet');
       previousHealth = healthy;

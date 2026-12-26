@@ -1,7 +1,9 @@
-# Credits
+# Third-party notices and credits
 
-T3 Pet Bridge is an independent integration maintained by mentoryboy-oss.
+**T3 Pet Bridge** adapter, patch, and repository diagrams: mentoryboy-oss, MIT (see LICENSE).
 
-The original desktop pet is [Wlaeg/antigravity-pet](https://github.com/Wlaeg/antigravity-pet), Copyright (c) 2026 Antigravity Pet Contributors, MIT licensed. Its own application source, assets, and binaries are not included. See [upstream license](https://github.com/Wlaeg/antigravity-pet/blob/main/LICENSE).
+**Antigravity Pet** native desktop overlay, settings server/UI, ShadowCat and cyber-fox original artwork: Wlaeg and the Antigravity Pet Contributors, Copyright (c) 2026 Antigravity Pet Contributors. Upstream: https://github.com/Wlaeg/antigravity-pet. Pinned upstream commit: 8c04ee9ebd5ce5e67523a3aebb9e98aac70f939d. Its full MIT notice is preserved in licenses/AntigravityPet.LICENSE and in the portable release. The released overlay and settings server are modified; the portable archive includes corresponding modified C# source and unmodified selected pet packs. No claim is made to upstream authorship.
 
-The T3 Code name is used solely to describe compatibility. This project is not officially endorsed by either product. Repository diagrams and banner were made for this adapter and do not reproduce the original mascot.
+**Node.js** v26.15.1 Windows x64 runtime: Node.js contributors and accompanying third-party licensors, full version-specific license/attributions included in portable release as licenses/Node.js.LICENSE. Source: https://github.com/nodejs/node/tree/v26.15.1.
+
+The T3 Code name is used to describe compatibility. This project is independent and not endorsed by Antigravity Pet, T3 Code, OpenAI, Google, or OpenCode.

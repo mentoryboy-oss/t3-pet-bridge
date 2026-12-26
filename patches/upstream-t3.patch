@@ -1,0 +1,546 @@
+diff --git a/app/AntigravityPet.cs b/app/AntigravityPet.cs
+index 5d9ca63..e3633a4 100644
+--- a/app/AntigravityPet.cs
++++ b/app/AntigravityPet.cs
+@@ -76,7 +76,7 @@ namespace AntigravityPet
+         public PetConfig()
+         {
+             Enabled = true;
+-            Skin = "cyber-fox";
++            Skin = "shadow-cat";
+             Left = -1;
+             Top = -1;
+             Topmost = true;
+@@ -98,10 +98,10 @@ namespace AntigravityPet
+             EyeFollow = true;
+             BoredomIdle = true;
+             KeyMouseInteract = true;
+-            AutoStartOnBoot = true;
+-            CheckUpdatesOnStartup = true;
++            AutoStartOnBoot = false;
++            CheckUpdatesOnStartup = false;
+             SoundAlert = false;
+-            Language = "auto";
++            Language = "en";
+             AgyDetectedLocale = "";
+             CompletedTasksCount = 0;
+             ToolCallsCount = 0;
+@@ -440,7 +440,7 @@ namespace AntigravityPet
+         public PetWindow()
+         {
+             string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+-            string cfgDir = System.IO.Path.Combine(appData, "AntigravityPet");
++            string cfgDir = System.IO.Path.Combine(appData, "T3PetBridge");
+             Directory.CreateDirectory(cfgDir);
+             _configPath = System.IO.Path.Combine(cfgDir, "config.json");
+             _config = LoadConfig();
+@@ -449,9 +449,9 @@ namespace AntigravityPet
+             _exePath = Process.GetCurrentProcess().MainModule.FileName;
+             string exeDir = AppDomain.CurrentDomain.BaseDirectory;
+             _pluginPetsDir = System.IO.Path.GetFullPath(System.IO.Path.Combine(exeDir, "..", "pets"));
+-            _userPetsDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".antigravity-pet", "pets");
++            _userPetsDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".t3-pet-bridge", "pets");
+ 
+-            Title = "Antigravity Pet";
++            Title = "T3 Pet Bridge";
+             WindowStyle = WindowStyle.None;
+             AllowsTransparency = true;
+             Background = Brushes.Transparent;
+@@ -1106,11 +1106,11 @@ namespace AntigravityPet
+                     if (key == null) return;
+                     if (enable && !string.IsNullOrEmpty(_exePath) && File.Exists(_exePath))
+                     {
+-                        key.SetValue("AntigravityPet", "\"" + _exePath + "\"");
++                        key.SetValue("T3PetBridge", "\"" + _exePath + "\"");
+                     }
+-                    else if (key.GetValue("AntigravityPet") != null)
++                    else if (key.GetValue("T3PetBridge") != null)
+                     {
+-                        key.DeleteValue("AntigravityPet", false);
++                        key.DeleteValue("T3PetBridge", false);
+                     }
+                 }
+             }
+@@ -3073,7 +3073,7 @@ namespace AntigravityPet
+             if (_surpriseCatalog != null && !forceReload) return;
+             var map = new Dictionary<string, SurpriseItem>(StringComparer.OrdinalIgnoreCase);
+             string baseFile = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "scripts", "surprise-base.json"));
+-            string userFile = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".antigravity-pet", "surprise-accessories", "manifest.json");
++            string userFile = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".t3-pet-bridge", "surprise-accessories", "manifest.json");
+             var ser = new JavaScriptSerializer { MaxJsonLength = 16 * 1024 * 1024 };
+             foreach (string path in new[] { baseFile, userFile })
+             {
+@@ -4942,6 +4942,7 @@ namespace AntigravityPet
+         private void OpenAntigravityConversation(string conversationId, string titleHint)
+         {
+             string targetId = string.IsNullOrWhiteSpace(conversationId) ? _lastConversationId : conversationId;
++            if (IsT3Conversation(targetId)) { RunT3Action(targetId, null); return; }
+             if (string.Equals(targetId, "preview", StringComparison.OrdinalIgnoreCase))
+             {
+                 targetId = _lastConversationId;
+@@ -5393,14 +5394,14 @@ namespace AntigravityPet
+                 try
+                 {
+                     string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+-                    string dataDir = System.IO.Path.Combine(localAppData, "AntigravityPet");
++                    string dataDir = System.IO.Path.Combine(localAppData, "T3PetBridge");
+                     Directory.CreateDirectory(dataDir);
+                     string infoPath = System.IO.Path.Combine(dataDir, "panel-server.json");
+ 
+                     int port = ReadStandalonePanelPort(infoPath);
+                     if (!PingStandalonePanel(port))
+                     {
+-                        port = PingStandalonePanel(47822) ? 47822 : 0;
++                        port = PingStandalonePanel(47823) ? 47822 : 0;
+                     }
+ 
+                     if (port == 0)
+@@ -5437,9 +5438,9 @@ namespace AntigravityPet
+                                 port = candidate;
+                                 break;
+                             }
+-                            if (PingStandalonePanel(47822))
++                            if (PingStandalonePanel(47823))
+                             {
+-                                port = 47822;
++                                port = 47823;
+                                 break;
+                             }
+                         }
+@@ -5544,7 +5545,7 @@ namespace AntigravityPet
+             {
+                 string dir = System.IO.Path.Combine(
+                     Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+-                    ".antigravity-pet");
++                    ".t3-pet-bridge");
+                 Directory.CreateDirectory(dir);
+                 string bridgePath = System.IO.Path.Combine(dir, "http-bridge.json");
+                 var json = new JavaScriptSerializer();
+@@ -6184,95 +6185,129 @@ namespace AntigravityPet
+             RebuildContextMenu();
+         }
+ 
++        private static bool IsT3Conversation(string id)
++        {
++            return !string.IsNullOrEmpty(id) && System.Text.RegularExpressions.Regex.IsMatch(id,
++                @"^t3:(mcp:)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
++                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
++        }
++
++        private void RunT3Action(string conversationId, string message)
++        {
++            if (!IsT3Conversation(conversationId)) return;
++            string id = conversationId.Substring(3);
++            bool send = message != null;
++            ThreadPool.QueueUserWorkItem(_ =>
++            {
++                try
++                {
++                    string helper = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "src", "dispatch.mjs"));
++                    string node = FindNodeExecutable();
++                    if (string.IsNullOrEmpty(node) || !File.Exists(helper)) throw new InvalidOperationException();
++                    var psi = new ProcessStartInfo
++                    {
++                        FileName = node,
++                        Arguments = "\"" + helper + "\" " + (send ? "--send " : "--show ") + id,
++                        UseShellExecute = false, CreateNoWindow = true,
++                        RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
++                    };
++                    using (var proc = Process.Start(psi))
++                    {
++                        if (send)
++                        {
++                            byte[] bytes = Encoding.UTF8.GetBytes(message);
++                            proc.StandardInput.BaseStream.Write(bytes, 0, bytes.Length);
++                        }
++                        proc.StandardInput.Close();
++                        string output = proc.StandardOutput.ReadToEnd();
++                        proc.StandardError.ReadToEnd();
++                        proc.WaitForExit();
++                        if (proc.ExitCode != 0) throw new InvalidOperationException();
++                        var result = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(output);
++                        if (!send)
++                        {
++                            string link = GetStr(result, "link", "");
++                            Uri uri;
++                            if (!Uri.TryCreate(link, UriKind.Absolute, out uri) || uri.Scheme != "https" ||
++                                uri.Host != "app.t3.codes" || !uri.AbsolutePath.StartsWith("/threads/")) throw new InvalidOperationException();
++                            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
++                        }
++                        else
++                        {
++                            string delivery = GetStr(result, "delivery", "");
++                            if (delivery != "queued" && delivery != "started") throw new InvalidOperationException();
++                            Dispatcher.BeginInvoke(new Action(() => ReportTaskState("t3-dispatch", PetState.Ready,
++                                delivery == "queued" ? "Message queued in T3" : "Message sent to T3", "", false)));
++                        }
++                    }
++                }
++                catch
++                {
++                    Dispatcher.BeginInvoke(new Action(() => ReportTaskState("t3-dispatch", PetState.Blocked,
++                        "T3 action failed. Check T3 Code and the selected chat.", "", false)));
++                }
++            });
++        }
++
+         private void ShowQuickDispatchWindow()
+         {
+             var dlg = new Window
+             {
+-                Width = 310,
+-                Height = 112,
+-                WindowStyle = WindowStyle.None,
+-                AllowsTransparency = true,
+-                Background = Brushes.Transparent,
+-                Topmost = true,
+-                ShowInTaskbar = false,
+-                Left = Math.Max(SystemParameters.VirtualScreenLeft, Left + Width * 0.5 - 155),
+-                Top = Math.Max(SystemParameters.VirtualScreenTop, Top - 118)
++                Width = 374, Height = 190, WindowStyle = WindowStyle.None,
++                AllowsTransparency = true, Background = Brushes.Transparent, Topmost = true,
++                ShowInTaskbar = false, Left = Math.Max(SystemParameters.VirtualScreenLeft, Left + Width * 0.5 - 187),
++                Top = Math.Max(SystemParameters.VirtualScreenTop, Top - 198)
+             };
+-
+             var root = new Border
+             {
+                 Background = new SolidColorBrush(Color.FromArgb(248, 15, 23, 42)),
+-                BorderBrush = new SolidColorBrush(_currentPack != null ? _currentPack.ThemeColor : Color.FromRgb(56, 189, 248)),
+-                BorderThickness = new Thickness(2),
+-                CornerRadius = new CornerRadius(2),
+-                Padding = new Thickness(10, 8, 10, 8),
+-                Effect = new DropShadowEffect { BlurRadius = 0, ShadowDepth = 3, Direction = 315, Color = Colors.Black, Opacity = 0.85 }
+-            };
+-
+-            var panel = new StackPanel { Orientation = Orientation.Vertical };
+-            var head = new TextBlock
+-            {
+-                Text = T("⚡ 快捷派活给 Antigravity", "⚡ Quick Dispatch to Antigravity"),
+-                Foreground = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
+-                FontSize = 11,
+-                FontWeight = FontWeights.Bold,
+-                FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"),
+-                Margin = new Thickness(0, 0, 0, 6)
+-            };
+-            panel.Children.Add(head);
+-
+-            var box = new TextBox
+-            {
+-                Background = new SolidColorBrush(Color.FromRgb(30, 41, 59)),
+-                Foreground = Brushes.White,
+-                BorderBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105)),
+-                BorderThickness = new Thickness(1),
+-                Padding = new Thickness(6, 4, 6, 4),
+-                FontSize = 12,
+-                FontFamily = new FontFamily("Consolas, Microsoft YaHei UI")
++                BorderBrush = new SolidColorBrush(_currentPack != null ? _currentPack.ThemeColor : Color.FromRgb(56,189,248)),
++                BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(8), Padding = new Thickness(12)
+             };
++            var panel = new StackPanel();
++            panel.Children.Add(new TextBlock { Text = "T3 Code · Quick Dispatch", Foreground = Brushes.White,
++                FontSize = 14, FontWeight = FontWeights.Bold, Margin = new Thickness(0,0,0,7) });
++            var targets = new ComboBox { Margin = new Thickness(0,0,0,7), MinHeight=25 };
++            foreach (var task in _tasks.Values.Where(x => IsT3Conversation(x.ConversationId)).OrderByDescending(x => x.UpdatedAt))
++            {
++                var item = new ComboBoxItem { Content = (task.Title ?? "T3 agent") + " · " +
++                    task.ConversationId.Substring(Math.Max(0, task.ConversationId.Length-8)), Tag = task.ConversationId };
++                targets.Items.Add(item);
++                if (task.ConversationId == _activeConversationId) targets.SelectedItem = item;
++            }
++            if (targets.SelectedIndex < 0 && targets.Items.Count > 0) targets.SelectedIndex = 0;
++            panel.Children.Add(targets);
++            var box = new TextBox { Background = new SolidColorBrush(Color.FromRgb(30,41,59)),
++                Foreground=Brushes.White, Padding = new Thickness(6), FontSize=12, Margin=new Thickness(0,0,0,7),
++                IsEnabled = targets.Items.Count > 0 };
+             panel.Children.Add(box);
+-
+-            var skillsRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+-            string[] skills = { "/plan", "/code-review", "/compact", "/goal" };
+-            foreach (string sk in skills)
+-            {
+-                string captured = sk;
+-                var chip = new Border
+-                {
+-                    Background = new SolidColorBrush(Color.FromRgb(30, 41, 59)),
+-                    BorderBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105)),
+-                    BorderThickness = new Thickness(1),
+-                    CornerRadius = new CornerRadius(2),
+-                    Padding = new Thickness(6, 2, 6, 2),
+-                    Margin = new Thickness(0, 0, 5, 0),
+-                    Cursor = Cursors.Hand,
+-                    Child = new TextBlock { Text = captured, Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)), FontSize = 10, FontFamily = new FontFamily("Consolas") }
+-                };
+-                chip.MouseLeftButtonUp += (s, e) => { SendDispatchToPanel(captured); dlg.Close(); };
+-                skillsRow.Children.Add(chip);
+-            }
+-            panel.Children.Add(skillsRow);
+-            root.Child = panel;
+-            dlg.Content = root;
+-
+-            box.KeyDown += (s, e) =>
+-            {
+-                if (e.Key == Key.Enter && !string.IsNullOrWhiteSpace(box.Text))
+-                {
+-                    SendDispatchToPanel(box.Text.Trim());
+-                    dlg.Close();
+-                }
+-                else if (e.Key == Key.Escape)
+-                {
+-                    dlg.Close();
+-                }
++            var chips = new StackPanel { Orientation=Orientation.Horizontal, Margin=new Thickness(0,0,0,7) };
++            foreach (string prompt in new[] {"Summarize progress", "Review changes", "/goal "})
++            {
++                string captured=prompt;
++                var chip = new Button { Content=prompt, Padding=new Thickness(4), Margin=new Thickness(0,0,4,0),
++                    IsEnabled=targets.Items.Count>0 };
++                chip.Click += (s,e) => { box.Text=captured; box.CaretIndex=box.Text.Length; box.Focus(); };
++                chips.Children.Add(chip);
++            }
++            panel.Children.Add(chips);
++            var actions = new StackPanel { Orientation=Orientation.Horizontal };
++            Action send = () => {
++                var target=targets.SelectedItem as ComboBoxItem;
++                if(target!=null && !string.IsNullOrWhiteSpace(box.Text)) { RunT3Action((string)target.Tag,box.Text.Trim()); dlg.Close(); }
+             };
+-            dlg.Deactivated += (s, e) => { try { dlg.Close(); } catch { } };
+-            dlg.Show();
+-            box.Focus();
++            var sendButton = new Button { Content="Send", MinWidth=65, Padding=new Thickness(4), Margin=new Thickness(0,0,6,0), IsEnabled=targets.Items.Count>0 };
++            sendButton.Click += (s,e) => send(); actions.Children.Add(sendButton);
++            var openButton = new Button {Content="Open chat", Padding=new Thickness(4),IsEnabled=targets.Items.Count>0};
++            openButton.Click += (s,e) => { var target=targets.SelectedItem as ComboBoxItem; if(target!=null) RunT3Action((string)target.Tag,null); dlg.Close(); };
++            actions.Children.Add(openButton); panel.Children.Add(actions);
++            if(targets.Items.Count==0)panel.Children.Add(new TextBlock{Text="No active T3 conversation. Open a chat in T3 first.",Foreground=Brushes.White});
++            box.KeyDown += (s,e) => {if(e.Key==Key.Enter)send(); else if(e.Key==Key.Escape)dlg.Close();};
++            dlg.Deactivated += (s,e) => {try{dlg.Close();}catch{}};
++            root.Child=panel; dlg.Content=root; dlg.Show();box.Focus();
+         }
+ 
++
+         private string GetLocalPluginVersion()
+         {
+             try
+@@ -6305,71 +6340,7 @@ namespace AntigravityPet
+             return 0;
+         }
+ 
+-        private void CheckGitHubReleaseAsync()
+-        {
+-            ThreadPool.QueueUserWorkItem(_ =>
+-            {
+-                try
+-                {
+-                    Thread.Sleep(1500);
+-                    if (_isClosing) return;
+-                    ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+-                    string localVer = GetLocalPluginVersion();
+-                    var req = (HttpWebRequest)WebRequest.Create("https://api.github.com/repos/Wlaeg/antigravity-pet/releases/latest");
+-                    req.Method = "GET";
+-                    req.UserAgent = "AntigravityPet/" + localVer;
+-                    req.Accept = "application/vnd.github+json";
+-                    req.Timeout = 5000;
+-                    using (var resp = (HttpWebResponse)req.GetResponse())
+-                    using (var st = resp.GetResponseStream())
+-                    using (var rd = new StreamReader(st, Encoding.UTF8))
+-                    {
+-                        string raw = rd.ReadToEnd();
+-                        var json = new JavaScriptSerializer();
+-                        var data = json.Deserialize<Dictionary<string, object>>(raw);
+-                        string tag = GetStr(data, "tag_name", "").Trim().TrimStart('v', 'V');
+-                        string htmlUrl = GetStr(data, "html_url", "https://github.com/Wlaeg/antigravity-pet/releases/latest");
+-                        string zipUrl = GetStr(data, "zipball_url", "");
+-                        if (data != null && data.ContainsKey("assets") && data["assets"] is System.Collections.IEnumerable)
+-                        {
+-                            string fallbackZip = "";
+-                            foreach (object obj in (System.Collections.IEnumerable)data["assets"])
+-                            {
+-                                var asset = obj as Dictionary<string, object>;
+-                                string aname = GetStr(asset, "name", "");
+-                                string dl = GetStr(asset, "browser_download_url", "");
+-                                if (!string.IsNullOrEmpty(dl) && aname.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+-                                {
+-                                    string lower = aname.ToLowerInvariant();
+-                                    if (!lower.Contains("macos") && !lower.Contains("darwin"))
+-                                    {
+-                                        zipUrl = dl;
+-                                        break;
+-                                    }
+-                                    if (string.IsNullOrEmpty(fallbackZip)) fallbackZip = dl;
+-                                }
+-                            }
+-                            if (string.IsNullOrEmpty(zipUrl) && !string.IsNullOrEmpty(fallbackZip)) zipUrl = fallbackZip;
+-                        }
+-                        if (!string.IsNullOrEmpty(tag) && CompareSemVer(tag, localVer) > 0)
+-                        {
+-                            Dispatcher.BeginInvoke(new Action(() =>
+-                            {
+-                                if (_isClosing) return;
+-                                _availableUpdateVersion = tag;
+-                                _availableUpdateUrl = htmlUrl;
+-                                _availableUpdateZipUrl = zipUrl;
+-                                _updatePromptShownAt = DateTime.Now;
+-                                if (!IsVisible && _config.Enabled) Show();
+-                                UpdateVisualState();
+-                                SyncFullscreenAndEdgeState();
+-                            }));
+-                        }
+-                    }
+-                }
+-                catch { }
+-            });
+-        }
++        private void CheckGitHubReleaseAsync() { /* Portable builds are updated from this project, not upstream. */ }
+ 
+         private void PerformSelfUpdateAsync(string ver, string zipUrl)
+         {
+@@ -6499,7 +6470,7 @@ namespace AntigravityPet
+                 {
+                     string bridgePath = System.IO.Path.Combine(
+                         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+-                        ".antigravity-pet", "panel-bridge.json");
++                        ".t3-pet-bridge", "panel-bridge.json");
+                     if (!File.Exists(bridgePath))
+                     {
+                         Dispatcher.BeginInvoke(new Action(() => OpenAntigravityConversation(cid, _activeTitle)));
+@@ -6605,7 +6576,7 @@ namespace AntigravityPet
+                     if (cfg != null)
+                     {
+                         if (string.IsNullOrWhiteSpace(cfg.BubbleMode)) cfg.BubbleMode = "always";
+-                        if (string.IsNullOrWhiteSpace(cfg.Language)) cfg.Language = "auto";
++                        if (string.IsNullOrWhiteSpace(cfg.Language)) cfg.Language = "en";
+                         if (cfg.Scale <= 0 || double.IsNaN(cfg.Scale) || double.IsInfinity(cfg.Scale)) cfg.Scale = 1.0;
+                         if (double.IsNaN(cfg.Left) || double.IsInfinity(cfg.Left)) cfg.Left = -1;
+                         if (double.IsNaN(cfg.Top) || double.IsInfinity(cfg.Top)) cfg.Top = -1;
+diff --git a/sidecars/panel/server.mjs b/sidecars/panel/server.mjs
+index bdc256a..94e872e 100644
+--- a/sidecars/panel/server.mjs
++++ b/sidecars/panel/server.mjs
+@@ -17,22 +17,22 @@ const MAC_BIN_PATH = path.join(MAC_APP_BUNDLE, 'Contents', 'MacOS', 'Antigravity
+ const MAC_BUILD_SH = path.join(PLUGIN_ROOT, 'build.sh');
+ const HTML_PATH = path.join(__dirname, 'index.html');
+ const PETS_DIR = path.join(PLUGIN_ROOT, 'pets');
+-const USER_PETS_DIR = path.join(os.homedir(), '.antigravity-pet', 'pets');
++const USER_PETS_DIR = path.join(os.homedir(), '.t3-pet-bridge', 'pets');
+ const COMMUNITY_MANIFEST_PATH = path.join(PLUGIN_ROOT, 'community-pets.json');
+ const COMMUNITY_MANIFEST_URL = 'https://raw.githubusercontent.com/Wlaeg/antigravity-pet/main/community-pets.json';
+ const COMMUNITY_STATS_PATH = path.join(PLUGIN_ROOT, 'community-stats.json');
+ const COMMUNITY_STATS_URL = 'https://raw.githubusercontent.com/Wlaeg/antigravity-pet/main/community-stats.json';
+ const ABACUS_BASE_URL = 'https://abacus.jasoncameron.dev';
+ const ABACUS_NS = 'wlaeg-antigravity-pet';
+-const COMMUNITY_STARS_PATH = path.join(os.homedir(), '.antigravity-pet', 'community-stars.json');
+-const COMMUNITY_DOWNLOADS_PATH = path.join(os.homedir(), '.antigravity-pet', 'community-downloads.json');
++const COMMUNITY_STARS_PATH = path.join(os.homedir(), '.t3-pet-bridge', 'community-stars.json');
++const COMMUNITY_DOWNLOADS_PATH = path.join(os.homedir(), '.t3-pet-bridge', 'community-downloads.json');
+ const SURPRISE_BASE_PATH = path.join(PLUGIN_ROOT, 'scripts', 'surprise-base.json');
+ const SURPRISE_WORKER_PATH = path.join(PLUGIN_ROOT, 'scripts', 'surprise-agent-worker.mjs');
+-const SURPRISE_DIR = path.join(os.homedir(), '.antigravity-pet', 'surprise-accessories');
++const SURPRISE_DIR = path.join(os.homedir(), '.t3-pet-bridge', 'surprise-accessories');
+ const SURPRISE_MANIFEST_PATH = path.join(SURPRISE_DIR, 'manifest.json');
+ const SURPRISE_PROGRESS_PATH = path.join(SURPRISE_DIR, 'progress.json');
+ const PORT = 47821;
+-const TASK_NAME = 'AntigravityPetLauncher';
++const TASK_NAME = 'T3PetBridgeLauncher';
+ 
+ function getConfigPath() {
+   let dir;
+@@ -40,7 +40,7 @@ function getConfigPath() {
+     dir = path.join(os.homedir(), 'Library', 'Application Support', 'AntigravityPet');
+   } else if (IS_WIN) {
+     const localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+-    dir = path.join(localAppData, 'AntigravityPet');
++    dir = path.join(localAppData, 'T3PetBridge');
+   } else {
+     dir = path.join(os.homedir(), '.config', 'AntigravityPet');
+   }
+@@ -62,8 +62,8 @@ function readOfflineConfig() {
+     Scale: 1.0,
+     AutoWalk: true,
+     EyeFollow: true,
+-    AutoStartOnBoot: true,
+-    CheckUpdatesOnStartup: true,
++    AutoStartOnBoot: false,
++    CheckUpdatesOnStartup: false,
+     SoundAlert: false,
+     Language: 'auto',
+     AgyDetectedLocale: '',
+@@ -261,7 +261,7 @@ function syncRegistryAutoStart() {
+   if (!IS_WIN) return Promise.resolve();
+   return new Promise((resolve) => {
+     const key = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+-    execFile('reg.exe', ['DELETE', key, '/v', 'AntigravityPet', '/f'], { timeout: 1500, windowsHide: true }, () => resolve());
++    execFile('reg.exe', ['DELETE', key, '/v', 'T3PetBridge', '/f'], { timeout: 1500, windowsHide: true }, () => resolve());
+   });
+ }
+ 
+@@ -1446,7 +1446,7 @@ export async function deleteCustomPet(args = {}) {
+ 
+ function startLocalDispatchBridge(app) {
+   const token = crypto.randomBytes(16).toString('hex');
+-  const bridgeFile = path.join(os.homedir(), '.antigravity-pet', 'panel-bridge.json');
++  const bridgeFile = path.join(os.homedir(), '.t3-pet-bridge', 'panel-bridge.json');
+   const srv = http.createServer((req, res) => {
+     let url;
+     try { url = new URL(req.url || '/', 'http://127.0.0.1'); } catch {
+@@ -1512,50 +1512,7 @@ function startLocalDispatchBridge(app) {
+ 
+ let _releasesCache = { ts: 0, data: null };
+ 
+-export async function getGithubReleases(forceRefresh = false) {
+-  let currentVersion = '0.0.0';
+-  try {
+-    const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'plugin.json'), 'utf8'));
+-    if (manifest && manifest.version) currentVersion = String(manifest.version);
+-  } catch {}
+-  const now = Date.now();
+-  if (!forceRefresh && _releasesCache.data && (now - _releasesCache.ts) < 60000) {
+-    return { ..._releasesCache.data, currentVersion };
+-  }
+-  try {
+-    const buf = await downloadHttpsBuffer('https://api.github.com/repos/Wlaeg/antigravity-pet/releases?per_page=8', 2 * 1024 * 1024, 10000);
+-    const list = JSON.parse(buf.toString('utf8'));
+-    const releases = Array.isArray(list) ? list.filter((r) => r && !r.draft).map((r) => ({
+-      tag: String(r.tag_name || ''),
+-      name: String(r.name || r.tag_name || ''),
+-      body: String(r.body || ''),
+-      publishedAt: String(r.published_at || r.created_at || ''),
+-      htmlUrl: String(r.html_url || ''),
+-      prerelease: Boolean(r.prerelease),
+-      assets: Array.isArray(r.assets) ? r.assets.map((a) => ({
+-        name: String(a.name || ''),
+-        size: Number(a.size || 0),
+-        downloadUrl: String(a.browser_download_url || '')
+-      })) : []
+-    })) : [];
+-    const result = {
+-      ok: true,
+-      currentVersion,
+-      repoUrl: 'https://github.com/Wlaeg/antigravity-pet/releases',
+-      releases
+-    };
+-    _releasesCache = { ts: now, data: result };
+-    return result;
+-  } catch (err) {
+-    return {
+-      ok: false,
+-      currentVersion,
+-      repoUrl: 'https://github.com/Wlaeg/antigravity-pet/releases',
+-      error: err && err.message ? err.message : String(err),
+-      releases: _releasesCache.data ? _releasesCache.data.releases : []
+-    };
+-  }
+-}
++export async function getGithubReleases() { return { ok: true, currentVersion: '0.1.1', repoUrl: 'https://github.com/mentoryboy-oss/t3-pet-bridge/releases', releases: [] }; }
+ 
+ async function loadSidecarSdk() {
+   const candidates = [
+@@ -1671,7 +1628,7 @@ if (isDirectRun) {
+       res.writeHead(404);
+       res.end('Not Found');
+     });
+-    const preferredPort = Number(process.env.PET_PANEL_PORT || 47822);
++    const preferredPort = Number(process.env.PET_PANEL_PORT || 47823);
+     let retriedRandomPort = false;
+     server.on('error', (err) => {
+       if (err && err.code === 'EADDRINUSE' && !retriedRandomPort && preferredPort !== 0) {
