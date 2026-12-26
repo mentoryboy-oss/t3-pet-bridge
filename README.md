@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.svg" alt="T3 Pet Bridge" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/mentoryboy-oss/t3-pet-bridge/releases/tag/v0.1.2"><img src="https://img.shields.io/badge/download-Windows%20x64-EA985A?style=for-the-badge" alt="Download"></a>
+  <a href="https://github.com/mentoryboy-oss/t3-pet-bridge/releases/download/v0.1.2/T3-Pet-Bridge-Windows-x64.zip"><img src="https://img.shields.io/badge/download-Windows%20x64%20ZIP-EA985A?style=for-the-badge" alt="Download Windows x64 ZIP"></a>
   <img src="https://img.shields.io/badge/license-MIT-EA985A?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/T3%20Code-0.1.18-303949?style=flat-square" alt="T3 Code 0.1.18">
   <img src="https://img.shields.io/badge/version-0.1.2-EA985A?style=flat-square" alt="v0.1.2">
@@ -9,24 +9,27 @@
 
 <h3 align="center">A universal native Windows desktop pet for T3 Code, Antigravity, OpenCode, and Codex — regardless of model.</h3>
 
-**T3 Pet Bridge** brings your coding agents to a lively native Windows desktop pet. It builds on the excellent [Antigravity Pet](https://github.com/Wlaeg/antigravity-pet) by Wlaeg and its contributors; this integration adds T3 Code status awareness and universal quick dispatch that works independently of the model behind a conversation.
+**T3 Pet Bridge** brings your coding agents to a lively native Windows desktop pet. It builds on [Antigravity Pet](https://github.com/Wlaeg/antigravity-pet) by Wlaeg and its contributors, adding local T3 Code status awareness and universal quick dispatch that works independently of the model behind a conversation.
 
-## 🚀 Download & run
+## 🚀 Download & install (no terminal required)
 
-**[Download the Windows x64 portable ZIP](https://github.com/mentoryboy-oss/t3-pet-bridge/releases/tag/v0.1.2)**, extract it, and double-click **`Start-T3-Pet.cmd`**. Open T3 Code first; quit any existing Antigravity Pet overlay before launching.
+**Direct download:** **[T3-Pet-Bridge-Windows-x64.zip (v0.1.2)](https://github.com/mentoryboy-oss/t3-pet-bridge/releases/download/v0.1.2/T3-Pet-Bridge-Windows-x64.zip)** · [Release notes & SHA256SUMS.txt](https://github.com/mentoryboy-oss/t3-pet-bridge/releases/tag/v0.1.2)
 
-The release includes:
+1. **Download the ZIP** using the direct link above.
+2. **Extract the archive first:** right-click `T3-Pet-Bridge-Windows-x64.zip` → **Extract All…** into a regular folder (for example, `Documents\T3-Pet-Bridge`). **Do not launch from inside the ZIP preview.**
+3. **Open T3 Code** (if you already run another Antigravity Pet overlay, quit it first).
+4. **Double-click `Start-T3-Pet.cmd`** inside the extracted folder.
+   - Running `Start-T3-Pet.cmd` again later simply brings the running pet window to the front instead of starting a duplicate.
+5. **Everyday use, switching pets, closing, and updating:**
+   - **Switch pet & settings:** right-click the pet (or open the **system tray icon**) → **Switch Pet** (all 8 built-in pets are ready out of the box), **Dock Left / Right**, **Settings**, or **Hide**.
+   - **Quick Dispatch:** double-click the pet to pick any active or recently idle T3 chat and send a message.
+   - **Close cleanly:** choose **Exit** in the tray or right-click menu — this shuts down the pet, Settings window, and local observer cleanly with no leftover processes.
+   - **Update later:** exit the pet, download the new ZIP release, and extract it to a fresh folder.
 
-- The native WPF desktop overlay and local settings panel.
-- **All 8 built-in pet packs:** `android-bugdroid`, `astro-bot`, `byte-ghost`, `cyber-fox`, `flutter-dash`, `pixel-dragon`, `shadow-cat`, and `shiba-dog`.
-- **4 local starter accessories** (Starter #1–#4) unlocked without a GitHub Star requirement.
-- A clean, offline Settings panel with no Community or Updates tabs and no external network requests.
-- Port-scoped repeat launch: starting the launcher again while the pet is already running brings the existing window to the front instead of starting a second instance.
-- A tray icon that follows the current pet, and a clean **Exit** that closes the overlay, Settings panel, and panel server without leaving orphan processes.
+**What you need:** Windows x64 and T3 Code (target: `0.1.18`).
+**What you do NOT need:** no separate Node.js install, no `npm` or terminal commands, no Antigravity installation, and no administrator rights — the Node runtime, native overlay, local offline Settings panel, 8 built-in pets (`android-bugdroid`, `astro-bot`, `byte-ghost`, `cyber-fox`, `flutter-dash`, `pixel-dragon`, `shadow-cat`, `shiba-dog`), and 4 local starter accessories (no GitHub Star required) are all included.
 
-No separate Antigravity installation, npm packages, or administrator access is required. The portable overlay is not code-signed; Windows may display a security warning. Only run software from a source you trust.
-
-> Compatibility target: T3 Code 0.1.18 on Windows x64. The portable release is unsigned; verify the checksum in `SHA256SUMS.txt` after downloading.
+> **Security note (unsigned portable build):** This portable release is not code-signed, so Windows may show a standard warning for an unrecognized publisher. Verify the downloaded archive against `SHA256SUMS.txt` on the [release page](https://github.com/mentoryboy-oss/t3-pet-bridge/releases/tag/v0.1.2) and only run software from a source you trust.
 
 ## Integration modes
 
