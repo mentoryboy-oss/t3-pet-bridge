@@ -31,6 +31,12 @@
 
 > **Security note (unsigned portable build):** This portable release is not code-signed, so Windows may show a standard warning for an unrecognized publisher. Verify the downloaded archive against `SHA256SUMS.txt` on the [release page](https://github.com/mentoryboy-oss/t3-pet-bridge/releases/tag/v0.1.2) and only run software from a source you trust.
 
+## Built-in pets
+
+<p align="center"><img src="assets/pets-gallery.png" alt="Gallery of all 8 built-in upstream pets included in the Windows x64 portable ZIP: CyberFox, ShadowCat, Shiba, Astro, ByteGhost, Bugdroid, Dash, and Dragon" width="100%"></p>
+
+<p align="center"><sub>All 8 built-in pets included in the portable ZIP (rendered directly from the bundled upstream spritesheets; original pixel art by <a href="https://github.com/Wlaeg/antigravity-pet">Antigravity Pet</a>, MIT).</sub></p>
+
 ## Integration modes
 
 ### T3 Code — Windows portable ZIP (primary mode)
